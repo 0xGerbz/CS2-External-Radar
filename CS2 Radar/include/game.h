@@ -22,6 +22,9 @@ struct Player {
 	vector3 position;
 	int32_t color;
 	vector3 viewAngle;
+	uintptr_t weaponServices;
+	uint16_t activeWeaponID;
+	std::vector<uint16_t> weaponIDs;
 
 };
 
@@ -40,6 +43,8 @@ struct Game {
 	uintptr_t getEntity(int index);
 	uintptr_t getEntityFromHandle(uint32_t handle);
 	void getPlayers();
+	void getActiveWeapon();
+	void getAllWeapons();
 
 };
 

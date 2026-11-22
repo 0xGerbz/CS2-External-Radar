@@ -76,9 +76,17 @@ void Game::getPlayers() {
 		//View Angles
 		memory::memRead(p.pawn + client_dll::m_angEyeAngles, &p.viewAngle, sizeof(vector3));
 
+		//Weapon services is a pointer to a struct that holds our weapon data
+		p.weaponServices = memory::memRead<uintptr_t>(p.pawn + client_dll::m_pWeaponServices);
+		uint32_t weaponHandle = memory::memRead<uint32_t>(p.weaponServices + client_dll::m_hActiveWeapon);
+		uintptr_t weaponController = getEntityFromHandle(weaponHandle);
+		p.activeWeaponID = memory::memRead<uint16_t>(weaponController + client_dll::m_AttributeManager + client_dll::m_Item + client_dll::m_iItemDefinitionIndex);
+
+
 		players.push_back(p);
 	}
 }
+
 
 void Game::update() {
 	getEntityList();

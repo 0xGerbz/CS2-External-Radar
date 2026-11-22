@@ -278,6 +278,32 @@ void GUI::renderGame() {
 		}
 
 		//Weapons will go here
+		if (show_weapons) {
+			icon activeWeapon = icons[currentPlayer.activeWeaponID];
+			ImVec2 iconSize = getTextureSize(activeWeapon.texture);
+			float angle = currentPlayer.viewAngle.y;
+			float scale = 0.4f;
+			iconSize.x *= scale;
+			iconSize.y *= scale;
+
+			ImVec2 iconPosition;
+			//Center our icon 
+			iconPosition.x = windowPos.x + x - iconSize.x / 2;
+			angle = angle * 3.14159265f / 180.0f;
+
+			//This will have our weapon icon render opposite of the aim line
+			if (angle <= 3.14159265f && angle >= 0) {
+				// below the dot
+				iconPosition.y = windowPos.y + y + 17.f;
+			}
+			else {
+				// above the dot - we have to account for the height of the icon now that it's below 
+				iconPosition.y = windowPos.y + y - 17.f - iconSize.y;
+			}
+			ImVec2 iconEnd(iconPosition.x + iconSize.x, iconPosition.y + iconSize.y);
+			ImGui::GetForegroundDrawList()->AddImage((ImTextureID)activeWeapon.texture,
+			iconPosition, iconEnd, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, opacity));
+		}
 	}
 
 	ImGui::End();
@@ -313,7 +339,7 @@ void GUI::exitButton(bool& exit) {
 	ImGui::End();
 }
 
-//Loading images
+//Loading images - AI was used to help with this function
 ID3D11ShaderResourceView* GUI::LoadImageTexture(ID3D11Device* device, const wchar_t* filename)
 {
 	ID3D11ShaderResourceView* texture = nullptr;
@@ -334,8 +360,26 @@ ID3D11ShaderResourceView* GUI::LoadImageTexture(ID3D11Device* device, const wcha
 	return texture;
 }
 
+//Gets the dimensions of our textures. needed for icons. AI was used to help with this function
+ImVec2 GUI::getTextureSize(ID3D11ShaderResourceView* srv) {
+	if (!srv) return ImVec2(0, 0); // image failed to load
+
+	// The view (srv) doesn't know its size, so get the texture it points to
+	ID3D11Texture2D* texture = nullptr;
+	srv->GetResource((ID3D11Resource**)&texture);
+
+	// The texture's description includes its width and height
+	D3D11_TEXTURE2D_DESC desc;
+	texture->GetDesc(&desc);
+
+	// GetResource added a reference to the texture, so release it
+	texture->Release();
+
+	return ImVec2((float)desc.Width, (float)desc.Height);
+}
+
 //Helpers - All of the following functions are given in imgui example
-//Init
+//Init - Here we open our parent window and initialize everything required for imgui
 void GUI::initializeGUI() {
 	// Create application window
 	wc = { sizeof(wc), CS_VREDRAW | CS_HREDRAW, WndProc, 0L, 0L, GetModuleHandle(nullptr), nullptr, nullptr, nullptr, nullptr, L"CS2 Radar", nullptr };

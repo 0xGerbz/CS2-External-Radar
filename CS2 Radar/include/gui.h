@@ -62,6 +62,8 @@ struct GUI {
 
 	//Image loading function
 	ID3D11ShaderResourceView* LoadImageTexture(ID3D11Device* device, const wchar_t* filename);
+	//Gets the dimensions of our texture
+	ImVec2 getTextureSize(ID3D11ShaderResourceView*);
 
 	//Rendering Functions
 	void initializeGUI();
@@ -74,7 +76,5 @@ struct GUI {
 	void loadMaps();
 	void loadIcons();
 	void worldToRadarPos(float&, float&, std::string);
-
-	ID3D11ShaderResourceView* fetchMap(std::string);
 };
 
