@@ -21,6 +21,7 @@ uintptr_t Game::getEntity(int index) {
 	uintptr_t chunk = memory::memRead<uintptr_t>(entityList + (0x8 * (index >> 9) + 0x10));
 	if (!chunk) return 0;
 	//The identity is the slot inside the chunk we are looking at. It holds a pointer to the object on our entity list
+	//Index & 0x1FF is equivalent to index % 512
 	uintptr_t identity = chunk + 0x70 * (index & 0x1FF);
 	//Read the pointer to our entity object
 	return memory::memRead<uintptr_t>(identity);

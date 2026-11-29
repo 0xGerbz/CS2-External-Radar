@@ -301,8 +301,7 @@ void GUI::renderGame() {
 				iconPosition.y = windowPos.y + y - 17.f - iconSize.y;
 			}
 			ImVec2 iconEnd(iconPosition.x + iconSize.x, iconPosition.y + iconSize.y);
-			ImGui::GetForegroundDrawList()->AddImage((ImTextureID)activeWeapon.texture,
-			iconPosition, iconEnd, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, opacity));
+			ImGui::GetForegroundDrawList()->AddImage((ImTextureID)activeWeapon.texture, iconPosition, iconEnd, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, opacity));
 		}
 	}
 
