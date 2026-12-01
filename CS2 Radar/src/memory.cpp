@@ -15,7 +15,9 @@ namespace memory {
 		//We need a process handle to read memory from the process
 		processHandle = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, processID);
 		if (processHandle == nullptr) return false;
+		//We need this for maps
 		matchmakingBase = getModuleBase(L"matchmaking.dll");
+		//All of our game info is found in client.dll. We need the base address of that to perform our memory reads
 		moduleBase = getModuleBase(L"client.dll");
 
 		return true;

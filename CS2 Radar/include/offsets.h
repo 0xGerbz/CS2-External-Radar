@@ -6,9 +6,9 @@
 
 namespace client_dll {
     //Game
-    constexpr std::ptrdiff_t dwEntityList = 0x270D5B0;
-    constexpr std::ptrdiff_t dwLocalPlayerController = 0x252F300;
-    constexpr std::ptrdiff_t dwLocalPlayerPawn = 0x2557AB8;
+    constexpr std::ptrdiff_t dwEntityList = 0x27145B0;
+    constexpr std::ptrdiff_t dwLocalPlayerController = 0x2536300;
+    constexpr std::ptrdiff_t dwLocalPlayerPawn = 0x255EAB8;
     //Players
     constexpr std::ptrdiff_t m_hPlayerPawn = 0x92C;
     constexpr std::ptrdiff_t m_sSanitizedPlayerName = 0x878;
