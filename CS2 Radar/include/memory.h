@@ -1,12 +1,15 @@
 #pragma once
 #include <windows.h>
 #include <cstdint>
-
+//This is our simple wrapper for reading memory.
 namespace memory {
 	extern HWND windowHandle;
 	extern HANDLE processHandle;
+	//Process ID is an ID given to a process by the OS
 	extern DWORD processID;
-	extern uintptr_t matchmakingBase;
+	//Base address of matchmaking.dll. We will use this to read in the map
+	extern uintptr_t matchmakingBase;\
+	//Base address of client.dll. We will use this to find game/player data
 	extern uintptr_t moduleBase;
 
 	//attach to our process

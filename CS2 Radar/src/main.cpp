@@ -10,7 +10,7 @@ int main(){
     gui.initializeGUI();
     //Attach to our process to prepare for memory reads
     memory::attachToProcess();
-    //Testing our getMap function
+    //Render active game
     gui.Render();
     CoUninitialize();
     return 0;

@@ -19,7 +19,7 @@ struct map {
 	float xOffset;
 	float yOffset;
 	float scale;
-
+	//Pointer to our image/texutre
 	ID3D11ShaderResourceView* texture;
 
 	//constructors
@@ -28,6 +28,7 @@ struct map {
 };
 
 struct icon {
+	//Pointer to our texture
 	ID3D11ShaderResourceView* texture;
 
 	//constructors

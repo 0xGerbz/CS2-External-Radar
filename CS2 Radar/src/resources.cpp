@@ -1,10 +1,11 @@
 #include "gui.h"
-
+//Load all of our images into our unordered maps. We also set the xOffset, yOffset, and scale for individual maps. These values are found in game files.\
+//We load the game maps using strings and ID's for icons, as that is how we will be reading from the live game
 void GUI::loadMaps() {
 	maps["cs_italy"] = map(-2647.0f, 2592.0f, 4.6f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\cs_italy_radar.png"));
 	maps["cs_office"] = map(-1838.0f, 1858.0f, 4.1f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\cs_office_radar.png"));
 	maps["de_ancient"] = map(-2953.0f, 2164.0f, 5.0f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\de_ancient_radar.png"));
-	maps["de_anubis"] = map(-2796.0f, 3328.0f, 5.22f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\de_ancient_radar.png"));
+	maps["de_anubis"] = map(-2796.0f, 3328.0f, 5.22f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\de_anubis_radar.png"));
 	maps["de_dust2"] = map(-2476.0f, 3239.0f, 4.4f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\de_dust2_radar.png"));
 	maps["de_inferno"] = map(-2087.0f, 3870.0f, 4.9f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\de_inferno_radar.png"));
 	maps["de_mirage"] = map(-3230.0f, 1713.0f, 5.0f, LoadImageTexture(g_pd3dDevice, L".\\textures\\maps\\de_mirage_radar.png"));

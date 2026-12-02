@@ -29,7 +29,6 @@ static float background_opacity = 1.0f;
 static float radar_size = 1000.0f;
 static float radar_x = 540.0f;
 static float radar_y = 960.0f;
-static bool show_player_names = true;
 static bool show_health = true;
 static bool show_aim_lines = true;
 static bool show_weapons = true;
@@ -47,8 +46,7 @@ void GUI::Render() {
 	bool done = false;
 	while (!done)
 	{
-		// Poll and handle messages (inputs, window resize, etc.)
-		// See the WndProc() function below for our to dispatch events to the Win32 backend.
+		//This handles things like window resizing, exits, and inputs. It is given in the imgui example
 		MSG msg;
 		while (::PeekMessage(&msg, nullptr, 0U, 0U, PM_REMOVE))
 		{
@@ -61,7 +59,8 @@ void GUI::Render() {
 		if (done)
 			break;
 
-		// Handle window resize (we don't resize directly in the WM_SIZE handler)
+		//This handles resizing the window. Our window is automatically full screen and not resizeable but this is needed if you change resolutions/monitors
+		//It is given in the imgui example
 		if (g_ResizeWidth != 0 && g_ResizeHeight != 0)
 		{
 			CleanupRenderTarget();
@@ -70,12 +69,13 @@ void GUI::Render() {
 			CreateRenderTarget();
 		}
 
-		// Start the Dear ImGui frame
+		//Starts the imgui frame. Directx11 is for drawing. Win32 is for handling inputs
 		ImGui_ImplDX11_NewFrame();
 		ImGui_ImplWin32_NewFrame();
 		ImGui::NewFrame();
 
-		//Where the magic happens
+		//Here we add everything we want to render
+		//Calls our function to render map and players
 		renderGame();
 		exitButton(done);
 
@@ -92,7 +92,6 @@ void GUI::Render() {
 						ImGui::SliderFloat("Radar Y", &radar_y, 0.0f, 1920.0f); // Slider for radar Y
 						ImGui::SliderFloat("Radar Size", &radar_size, 100.0f, 2000.0f); // Slider for radar size
 						// Checkboxes for various radar features
-						ImGui::Checkbox("Player Names", &show_player_names);
 						ImGui::Checkbox("Health", &show_health);
 						ImGui::Checkbox("Aim Lines", &show_aim_lines);
 						ImGui::Checkbox("Weapons", &show_weapons);
@@ -110,9 +109,10 @@ void GUI::Render() {
 			ImGui::End(); // Every Begin() needs a matching End().
 		}
 
-		//Render - given in imgui example
+		//This turns everything we have rendered/added into data for the backend to draw
 		ImGui::Render();
 		const float clear_color_with_alpha[4] = { clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w };
+
 		g_pd3dDeviceContext->OMSetRenderTargets(1, &g_mainRenderTargetView, nullptr);
 		g_pd3dDeviceContext->ClearRenderTargetView(g_mainRenderTargetView, clear_color_with_alpha);
 		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -121,14 +121,15 @@ void GUI::Render() {
 		std::this_thread::sleep_for(std::chrono::milliseconds(1));
 	}
 
-	// Cleanup - given in imgui example
+	//Shut down the directx11, win32, and imgui back ends
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
-
 	CleanupDeviceD3D();
+	//Destroy the overlay window and unregister its window class
 	::DestroyWindow(hwnd);
 	::UnregisterClassW(wc.lpszClassName, wc.hInstance);
+
 	return;
 }
 
@@ -144,7 +145,7 @@ void GUI::worldToRadarPos(float& x, float& y, std::string mapName) {
 	//This lets us resize the radar. By default it is 1024x1024 pixels
 	x *= radar_size / 1024.f;
 	y *= radar_size / 1024.f;
-	//ImGUI flips the y axis so we multiply by -1wq
+	//ImGUI flips the y axis so we multiply by -1
 	y *= -1;
 }
 
@@ -164,10 +165,13 @@ void GUI::renderGame() {
 	int radarSize = int(radar_size);
 	ImVec2 display = ImGui::GetIO().DisplaySize;
 	map currentMap = maps[mapName];
+	//We want no padding and no border on our map image. This would throw off player positions
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+	//We set the position of our map to half the width of our monitor minus half the width of our radar. This will center the image
 	ImGui::SetNextWindowPos(ImVec2((display.x / 2 - int(radar_x)), (display.y / 2 - int(radar_y) / 2)));
 	ImGui::SetNextWindowSize(ImVec2(radarSize, radarSize));
+	//Begin map window and call Image() to display our map
 	ImGui::Begin("MAP", nullptr, ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize);
 	ImGui::Image((void*)currentMap.texture, ImVec2(radarSize, radarSize));
 	ImGui::PopStyleVar(2);
@@ -175,11 +179,9 @@ void GUI::renderGame() {
 	//Player rendering will be a child of this window so we do it all here
 	for (int i = 0; i < g.players.size(); i++) {
 		Player currentPlayer = g.players[i];
-
 		//Skip dead players
 		if (currentPlayer.controller == NULL) continue;
 		if (currentPlayer.health == 0) continue;
-
 		//grab our position and convert to 2D with our world to radar function
 		float x = currentPlayer.position.x;
 		float y = currentPlayer.position.y;
@@ -187,7 +189,6 @@ void GUI::renderGame() {
 		ImVec2 windowPos = ImGui::GetWindowPos();
 		ImU32 dotColor;
 		float opacity = 255;
-	
 		//Set our opacity - we only need this for multi-level maps (nuke/vertigo)
 		//People on different levels than the local with have a lower opacity
 		if (mapName == "de_nuke" || mapName == "de_nuke_lower") {
@@ -198,7 +199,6 @@ void GUI::renderGame() {
 			if (g.localPlayer.position.z < 11700 && currentPlayer.position.z >= 11700) opacity = 155;
 			if (g.localPlayer.position.z >= 11700 && currentPlayer.position.z < 11700) opacity = 155;
 		}
-
 		//Set our dot color - only for team, enemies will always be red
 		if (currentPlayer.team == g.localPlayer.team) {
 			//Grey
@@ -217,18 +217,21 @@ void GUI::renderGame() {
 			if(currentPlayer.controller == g.localPlayer.controller) dotColor = IM_COL32(255, 255, 255, opacity);
 		}
 
-
 		//aim lines. We render them before the player dot so they remain under the dot
 		if (show_aim_lines) {
+			//View angles are pitch/yaw/roll. We only care about yaw, or y
 			float angle = currentPlayer.viewAngle.y;
 			//convert to radians
 			angle = angle * 3.14159265f / 180.0f;
+			//For this I like to think of a unit circle. cos(theta) gives you the x component and sin(theta) is the y component. Then we multiply by the length of the line we want
 			float xDirection = cos(angle);
 			//Have to flip our Y sign
 			float yDirection = sin(angle) * -1;
 			float length = 60;
+			//Find the endpoints of our line
 			float xEndpoint = windowPos.x + x + xDirection * length;
 			float yEndpoint = windowPos.y + y + yDirection * length;
+			//Draw two lines, one black line and one white line to give and outline effect
 			ImGui::GetForegroundDrawList()->AddLine(ImVec2((windowPos.x + x), (windowPos.y + y)), ImVec2(xEndpoint, yEndpoint), IM_COL32(0, 0, 0, opacity), 7.5f);
 			ImGui::GetForegroundDrawList()->AddLine(ImVec2((windowPos.x + x), (windowPos.y + y)), ImVec2(xEndpoint, yEndpoint), IM_COL32(255, 255, 255, opacity), 4.0f);
 		}
@@ -279,8 +282,10 @@ void GUI::renderGame() {
 
 		//Weapons will go here
 		if (show_weapons) {
+			//Fetch our texture from the icons map
 			icon activeWeapon = icons[currentPlayer.activeWeaponID];
 			ImVec2 iconSize = getTextureSize(activeWeapon.texture);
+			//We will use the view angle to draw the weapon on the opposite side from the aim line
 			float angle = currentPlayer.viewAngle.y;
 			float scale = 0.4f;
 			iconSize.x *= scale;
@@ -300,11 +305,12 @@ void GUI::renderGame() {
 				// above the dot - we have to account for the height of the icon now that it's below 
 				iconPosition.y = windowPos.y + y - 17.f - iconSize.y;
 			}
+			//Find our endpoint, or opposite corner and add the icon to the draw list
 			ImVec2 iconEnd(iconPosition.x + iconSize.x, iconPosition.y + iconSize.y);
 			ImGui::GetForegroundDrawList()->AddImage((ImTextureID)activeWeapon.texture, iconPosition, iconEnd, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, opacity));
 		}
 	}
-
+	//End our window
 	ImGui::End();
 }
 
@@ -338,78 +344,67 @@ void GUI::exitButton(bool& exit) {
 	ImGui::End();
 }
 
-//Loading images - AI was used to help with this function
+//Loading images - ShaderResourceView is a type that our GPU can render. We are converting from PNG
 ID3D11ShaderResourceView* GUI::LoadImageTexture(ID3D11Device* device, const wchar_t* filename)
 {
 	ID3D11ShaderResourceView* texture = nullptr;
-
-	HRESULT hr = DirectX::CreateWICTextureFromFile(
-		device,
-		filename,
-		nullptr,
-		&texture
-	);
-
-	if (FAILED(hr))
-	{
-		// Failed to load - return null
-		return nullptr;
-	}
+	// DirectXTK helper - Windows Imaging Component decodes the image file, then it creates a dx11 texture from the pixels and a view of that texture
+	HRESULT hr = DirectX::CreateWICTextureFromFile(device, filename, nullptr, &texture);
+	//Return nullptr if we can't make the texture
+	if (FAILED(hr)) return nullptr;
 
 	return texture;
 }
 
-//Gets the dimensions of our textures. needed for icons. AI was used to help with this function
+//Gets the dimensions of our textures. needed for icons.
 ImVec2 GUI::getTextureSize(ID3D11ShaderResourceView* srv) {
-	if (!srv) return ImVec2(0, 0); // image failed to load
-
-	// The view (srv) doesn't know its size, so get the texture it points to
+	// image failed to load
+	if (!srv) return ImVec2(0, 0);
+	//The srv doesn't know its size, so get the texture it points to
 	ID3D11Texture2D* texture = nullptr;
 	srv->GetResource((ID3D11Resource**)&texture);
-
-	// The texture's description includes its width and height
+	//The texture's description includes its width and height
 	D3D11_TEXTURE2D_DESC desc;
 	texture->GetDesc(&desc);
-
-	// GetResource added a reference to the texture, so release it
+	//GetResource added a reference to the texture, so release it
 	texture->Release();
-
 	return ImVec2((float)desc.Width, (float)desc.Height);
 }
 
 //Helpers - All of the following functions are given in imgui example
 //Init - Here we open our parent window and initialize everything required for imgui
 void GUI::initializeGUI() {
-	// Create application window
+	//Create application window
 	wc = { sizeof(wc), CS_VREDRAW | CS_HREDRAW, WndProc, 0L, 0L, GetModuleHandle(nullptr), nullptr, nullptr, nullptr, nullptr, L"CS2 Radar", nullptr };
 	::RegisterClassExW(&wc);
 	hwnd = ::CreateWindowExW(WS_EX_APPWINDOW, wc.lpszClassName, L"CS2 Radar", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, wc.hInstance, nullptr);
 
-	// Initialize Direct3D
+	//Initialize Direct3D
 	if (!CreateDeviceD3D(hwnd))
 	{
 		CleanupDeviceD3D();
 		::UnregisterClassW(wc.lpszClassName, wc.hInstance);
 		return;
 	}
-	// Show the window
+	//Show the window
 	::ShowWindow(hwnd, SW_MAXIMIZE);
 	::UpdateWindow(hwnd);
 
-	// Setup Dear ImGui context
+	//Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO(); (void)io;
 
-	// Setup Dear ImGui style
+	//Setup Dear ImGui style
 	ImGui::StyleColorsDark();
 
-	// Setup Platform/Renderer backends
+	//Setup Platform/Renderer backends
 	ImGui_ImplWin32_Init(hwnd);
 	ImGui_ImplDX11_Init(g_pd3dDevice, g_pd3dDeviceContext);
 }
+//Given in imgui example
 bool GUI::CreateDeviceD3D(HWND hWnd) {
-	// Setup swap chain
+	//Setup swap chain
 	DXGI_SWAP_CHAIN_DESC sd;
 	ZeroMemory(&sd, sizeof(sd));
 	sd.BufferCount = 2;
@@ -439,12 +434,14 @@ bool GUI::CreateDeviceD3D(HWND hWnd) {
 	CreateRenderTarget();
 	return true;
 }
+//Given in imgui example
 void GUI::CleanupDeviceD3D() {
 	CleanupRenderTarget();
 	if (g_pSwapChain) { g_pSwapChain->Release(); g_pSwapChain = nullptr; }
 	if (g_pd3dDeviceContext) { g_pd3dDeviceContext->Release(); g_pd3dDeviceContext = nullptr; }
 	if (g_pd3dDevice) { g_pd3dDevice->Release(); g_pd3dDevice = nullptr; }
 }
+//Given in imgui example
 void GUI::CreateRenderTarget() {
 	ID3D11Texture2D* pBackBuffer;
 	g_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&pBackBuffer));
@@ -454,7 +451,7 @@ void GUI::CreateRenderTarget() {
 void GUI::CleanupRenderTarget() {
 	if (g_mainRenderTargetView) { g_mainRenderTargetView->Release(); g_mainRenderTargetView = nullptr; }
 }
-//Handles resizing, minimizing, exiting window
+//Handles resizing, minimizing, exiting window - given in imgui example
 LRESULT WINAPI GUI::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 	if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
 		return true;
