@@ -402,7 +402,7 @@ void GUI::initializeGUI() {
 	ImGui_ImplWin32_Init(hwnd);
 	ImGui_ImplDX11_Init(g_pd3dDevice, g_pd3dDeviceContext);
 }
-//Given in imgui example
+//Given in imgui example - This creates our directx11 device and its context and sets up the render target, the surface the gpu is drawing to.
 bool GUI::CreateDeviceD3D(HWND hWnd) {
 	//Setup swap chain
 	DXGI_SWAP_CHAIN_DESC sd;
@@ -434,20 +434,21 @@ bool GUI::CreateDeviceD3D(HWND hWnd) {
 	CreateRenderTarget();
 	return true;
 }
-//Given in imgui example
+//Given in imgui example. This function releases the render target, swap chain, device context, and device on shutdown.
 void GUI::CleanupDeviceD3D() {
 	CleanupRenderTarget();
 	if (g_pSwapChain) { g_pSwapChain->Release(); g_pSwapChain = nullptr; }
 	if (g_pd3dDeviceContext) { g_pd3dDeviceContext->Release(); g_pd3dDeviceContext = nullptr; }
 	if (g_pd3dDevice) { g_pd3dDevice->Release(); g_pd3dDevice = nullptr; }
 }
-//Given in imgui example
+//Given in imgui example. This function gets the swap chain's back buffer and creates a render target view so ImGui has a surface to draw to.
 void GUI::CreateRenderTarget() {
 	ID3D11Texture2D* pBackBuffer;
 	g_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&pBackBuffer));
 	g_pd3dDevice->CreateRenderTargetView(pBackBuffer, nullptr, &g_mainRenderTargetView);
 	pBackBuffer->Release();
 }
+//Given in imgui example. This releases the render target view
 void GUI::CleanupRenderTarget() {
 	if (g_mainRenderTargetView) { g_mainRenderTargetView->Release(); g_mainRenderTargetView = nullptr; }
 }

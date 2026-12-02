@@ -23,12 +23,14 @@ namespace memory {
 		return true;
 	}
 
-	//Find the module base of the given process/module - I used examples from Stack Overflow and AI to assist me with this function
+	//Find the module base of the given process/module - I used an example from Stack Overflow.
 	uintptr_t getModuleBase(const wchar_t* moduleName) {
+		//Take a snapshot of all modules (dll's or exe's) loaded in the target process
 		HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32,GetProcessId(processHandle));
 		MODULEENTRY32W entry{};
 		entry.dwSize = sizeof(entry);
 		uintptr_t base = 0;
+		//Walk the module list until the name matches and take the base address
 		if (Module32FirstW(snapshot, &entry)) {
 			do {
 				if (lstrcmpiW(entry.szModule, moduleName) == 0) {
